@@ -11,6 +11,8 @@ const replyDelay = document.querySelector("#reply-delay");
 const maxReplyLength = document.querySelector("#max-reply-length");
 const saveBehavior = document.querySelector("#save-behavior");
 const testWorker = document.querySelector("#test-worker");
+const activityList = document.querySelector("#activity-list");
+const clearActivity = document.querySelector("#clear-activity");
 
 const defaults = {
   typeNaturally: true,
@@ -47,6 +49,75 @@ chrome.storage.local.get(["workerUrl", ...Object.keys(defaults)], values => {
   speedJitter.dispatchEvent(new Event("input"));
   replyDelay.dispatchEvent(new Event("input"));
   maxReplyLength.dispatchEvent(new Event("input"));
+});
+
+const stageLabels = {
+  incoming: "Incoming detected",
+  reply_generated: "AI reply received",
+  typing_started: "Typing started",
+  typed: "Typed into message box",
+  send_clicked: "Send clicked",
+  sent_confirmed: "Sent and confirmed",
+  sent_unconfirmed: "Send not confirmed",
+  send_skipped: "Not sent (manual review)",
+  failed: "Failed"
+};
+
+function renderActivity(events = []) {
+  activityList.replaceChildren();
+  if (!events.length) {
+    const empty = document.createElement("li");
+    empty.className = "empty";
+    empty.textContent = "এখনও কোনো activity নেই। Options পেজ খোলা রেখে নতুন incoming message আসা পর্যন্ত অপেক্ষা করুন।";
+    activityList.append(empty);
+    return;
+  }
+
+  for (const event of [...events].reverse()) {
+    const item = document.createElement("li");
+    item.className = `activity-item stage-${event.stage || "info"}`;
+
+    const header = document.createElement("div");
+    header.className = "activity-item-heading";
+    const label = document.createElement("strong");
+    label.textContent = stageLabels[event.stage] || event.stage || "Activity";
+    const timestamp = document.createElement("time");
+    timestamp.dateTime = new Date(event.timestamp).toISOString();
+    timestamp.textContent = new Date(event.timestamp).toLocaleTimeString();
+    header.append(label, timestamp);
+    item.append(header);
+
+    if (event.message) {
+      const message = document.createElement("p");
+      message.className = "activity-incoming";
+      message.textContent = `Incoming: ${event.message}`;
+      item.append(message);
+    }
+    if (event.reply) {
+      const reply = document.createElement("p");
+      reply.className = "activity-reply";
+      reply.textContent = `AI reply: ${event.reply}`;
+      item.append(reply);
+    }
+    if (event.detail) {
+      const detail = document.createElement("p");
+      detail.className = "activity-detail";
+      detail.textContent = event.detail;
+      item.append(detail);
+    }
+    activityList.append(item);
+  }
+}
+
+chrome.storage.local.get(["activityLog"], values => renderActivity(values.activityLog || []));
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.activityLog) {
+    renderActivity(changes.activityLog.newValue || []);
+  }
+});
+
+clearActivity.addEventListener("click", async () => {
+  await chrome.runtime.sendMessage({ type: "clearActivity" });
 });
 
 form.addEventListener("submit", async event => {

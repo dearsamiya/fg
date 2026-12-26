@@ -34,6 +34,97 @@ form {
   border-top: 1px solid #e3e6ef;
 }
 
+.activity {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #e3e6ef;
+}
+
+.activity-heading,
+.activity-item-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.activity-heading h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.activity-heading p {
+  margin: 4px 0 0;
+  color: #69738a;
+  font-size: 13px;
+}
+
+.activity .secondary {
+  width: auto;
+  padding: 6px 10px;
+  color: #3157d5;
+  background: #edf1ff;
+}
+
+#activity-list {
+  display: grid;
+  gap: 10px;
+  max-height: 480px;
+  margin: 16px 0 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.activity-item,
+.activity-list .empty {
+  padding: 12px;
+  border: 1px solid #e3e6ef;
+  border-radius: 8px;
+  background: #fbfcff;
+}
+
+.activity-item-heading {
+  align-items: center;
+}
+
+.activity-item-heading time {
+  color: #69738a;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.activity-item p {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.activity-incoming {
+  color: #34415b;
+}
+
+.activity-reply {
+  color: #2449b2;
+}
+
+.activity-detail,
+.activity .empty {
+  color: #69738a;
+  font-size: 13px;
+}
+
+.stage-failed,
+.stage-sent_unconfirmed {
+  border-color: #e5a9a9;
+  background: #fff8f8;
+}
+
+.stage-sent_confirmed {
+  border-color: #a6d5b4;
+  background: #f6fff8;
+}
+
 .settings h2 {
   margin: 0;
   font-size: 17px;

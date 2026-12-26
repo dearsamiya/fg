@@ -124,6 +124,15 @@
     });
   }
 
+  function postActivity(stage, details = {}) {
+    chrome.runtime.sendMessage({
+      type: "activity",
+      event: { stage, ...details }
+    }, () => {
+      void chrome.runtime.lastError;
+    });
+  }
+
   function latestIncoming(snapshot) {
     const latest = snapshot?.messages.at(-1);
     return latest?.role === "user" ? latest : null;
@@ -188,6 +197,10 @@
     seenIncoming.add(key);
     busy = true;
     postStatus(`Incoming detected: ${incoming.text.slice(0, 80)}`);
+    postActivity("incoming", {
+      message: incoming.text,
+      detail: `Chat ${snapshot.chatId}`
+    });
 
     try {
       const history = snapshot.messages.slice(-MAX_HISTORY).map(({ role, text }) => ({
@@ -204,8 +217,10 @@
       const reply = result?.reply?.trim();
       if (!reply) throw new Error("Worker reply পাওয়া যায়নি।");
       postStatus(`Worker reply received (${reply.length} chars)। Text box-এ typing হচ্ছে।`);
+      postActivity("reply_generated", { reply });
       if (!currentPageMatches(snapshot.chatId, incoming.id)) {
         postStatus("Chat বদলে গেছে বা নতুন message এসেছে; পুরোনো reply পাঠানো হয়নি।");
+        postActivity("failed", { detail: "Chat বদলে গেছে; reply পাঠানো হয়নি।" });
         return;
       }
 
@@ -221,11 +236,14 @@
 
       const limitedReply = reply.slice(0, behavior.maxReplyLength);
       if (behavior.typeNaturally) {
+        postActivity("typing_started", { reply: limitedReply });
         await humanType(composer, snapshot.chatId, incoming.id, limitedReply);
       } else {
+        postActivity("typing_started", { reply: limitedReply });
         setComposerValue(composer, limitedReply);
         await new Promise(resolve => setTimeout(resolve, 100));
       }
+      postActivity("typed", { reply: limitedReply });
 
       if (!currentPageMatches(snapshot.chatId, incoming.id) || send.disabled) {
         const sendDeadline = Date.now() + 2500;
@@ -241,16 +259,25 @@
 
       if (!behavior.autoSend) {
         postStatus("Reply typing শেষ হয়েছে। Auto-send বন্ধ আছে; box থেকে review করে manually Send করুন।");
+        postActivity("send_skipped", { detail: "Auto-send বন্ধ; reply text box-এ আছে।" });
         return;
       }
 
+      postActivity("send_clicked", { reply: limitedReply });
       send.click();
       const confirmed = await waitForSentReply(snapshot.chatId, incoming.id, limitedReply);
       postStatus(confirmed
         ? "Reply chat transcript-এ confirm হয়েছে।"
         : "Send চাপা হয়েছে, কিন্তু transcript-এ reply confirm হয়নি।");
+      postActivity(confirmed ? "sent_confirmed" : "sent_unconfirmed", {
+        reply: limitedReply,
+        detail: confirmed
+          ? "Reply chat transcript-এ দেখা গেছে।"
+          : "Send চাপা হয়েছে, transcript-এ reply দেখা যায়নি।"
+      });
     } catch (error) {
       postStatus(`Auto Reply ব্যর্থ: ${error?.message || "অজানা সমস্যা"}`);
+      postActivity("failed", { detail: error?.message || "অজানা সমস্যা" });
     } finally {
       busy = false;
       queueMicrotask(() => void handleNewMessage());

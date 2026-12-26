@@ -19,3 +19,5 @@ The Worker access password is sent to the configured Worker over HTTPS and is no
 The extension has not been live-tested against the site. Page changes, account state, or site automation rules may prevent detection or sending; verify it in a test chat before relying on it.
 
 When an incoming message is detected, the popup status first shows `Incoming detected`, then `Worker reply received` and then `Reply typing` or `Send`/confirmation state. If it stays at `Auto Reply` without any detected-message status, reload the unpacked extension and refresh the Twostrangers tab, then send a new test message after extension enablement.
+
+Keep the extension **Options** tab open to see the live activity log: detected incoming text, generated AI reply, typing progress, send click, and transcript confirmation. The recent activity log is stored locally in Chrome and can be cleared with **Clear**.

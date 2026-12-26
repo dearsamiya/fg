@@ -36,7 +36,7 @@ App-এ sign in করার পর **Floating chat** চাপুন এবং 
 
 ## Chrome extension
 
-`browser-extension/`-এ Twostrangers.bd-এর জন্য Chrome extension আছে। `chrome://extensions` থেকে **Developer mode → Load unpacked** দিয়ে folder-টি load করুন। Extension-এর Options → Worker settings-এ Android app-এর configured HTTPS `*.workers.dev` URL ও access password দিয়ে sign in করুন। Options-এ human-like typing, typing speed, natural variation, reply delay, maximum reply length ও auto-send control করা যাবে। তারপর Twostrangers.bd-তে chat শুরু করার আগে extension popup থেকে **Auto Reply** চালু করুন। এটি enable করার সময় transcript-এ আগে থেকেই থাকা message-এ reply দেয় না; পরের incoming message-এর reply Worker-এ পাঠায়। বিস্তারিত setup ও সীমাবদ্ধতা `browser-extension/README.md`-এ আছে।
+`browser-extension/`-এ Twostrangers.bd-এর জন্য Chrome extension আছে। `chrome://extensions` থেকে **Developer mode → Load unpacked** দিয়ে folder-টি load করুন। Extension-এর Options → Worker settings-এ Android app-এর configured HTTPS `*.workers.dev` URL ও access password দিয়ে sign in করুন। Options-এ human-like typing, typing speed, natural variation, reply delay, maximum reply length ও auto-send control করা যাবে। Options page খোলা রাখলে **Live reply activity**-তে detect হওয়া incoming text, AI reply, typing ও send confirmation live দেখা যায়; activity history local browser storage-এ থাকে। তারপর Twostrangers.bd-তে chat শুরু করার আগে extension popup থেকে **Auto Reply** চালু করুন। এটি enable করার সময় transcript-এ আগে থেকেই থাকা message-এ reply দেয় না; পরের incoming message-এর reply Worker-এ পাঠায়। বিস্তারিত setup ও সীমাবদ্ধতা `browser-extension/README.md`-এ আছে।
 
 ## Build
 

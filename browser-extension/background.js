@@ -1,6 +1,7 @@
 const STORAGE = {
   enabled: "autoReplyEnabled",
   lastStatus: "lastStatus",
+  activityLog: "activityLog",
   sessionExpiry: "workerSessionExpiry",
   sessionToken: "workerSessionToken",
   workerUrl: "workerUrl"
@@ -8,6 +9,8 @@ const STORAGE = {
 
 const MAX_HISTORY = 14;
 const MAX_MESSAGE_LENGTH = 600;
+const MAX_ACTIVITY_EVENTS = 40;
+let activityWriteQueue = Promise.resolve();
 
 function validWorkerUrl(value) {
   try {
@@ -36,6 +39,25 @@ function isTwostrangersUrl(value) {
 
 async function setStatus(status) {
   await chrome.storage.local.set({ [STORAGE.lastStatus]: status });
+}
+
+function addActivityEvent(event) {
+  activityWriteQueue = activityWriteQueue.catch(() => {}).then(async () => {
+    const values = await chrome.storage.local.get([STORAGE.activityLog]);
+    const current = Array.isArray(values[STORAGE.activityLog]) ? values[STORAGE.activityLog] : [];
+    const safeEvent = {
+      id: crypto.randomUUID(),
+      timestamp: Date.now(),
+      stage: String(event.stage || "info").slice(0, 32),
+      message: String(event.message || "").slice(0, 1200),
+      reply: String(event.reply || "").slice(0, 1200),
+      detail: String(event.detail || "").slice(0, 500)
+    };
+    await chrome.storage.local.set({
+      [STORAGE.activityLog]: [...current, safeEvent].slice(-MAX_ACTIVITY_EVENTS)
+    });
+  });
+  return activityWriteQueue;
 }
 
 async function postWorker(url, payload) {
@@ -198,6 +220,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       break;
     case "status":
       task = setStatus(String(message.status || "").slice(0, 240)).then(() => ({ ok: true }));
+      break;
+    case "activity":
+      task = addActivityEvent(message.event || {}).then(() => ({ ok: true }));
+      break;
+    case "clearActivity":
+      task = chrome.storage.local.set({ [STORAGE.activityLog]: [] }).then(() => ({ ok: true }));
       break;
     case "testWorker":
       task = testWorker();

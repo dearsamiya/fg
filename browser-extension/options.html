@@ -75,6 +75,19 @@
         <button id="save-behavior" type="button">Save reply controls</button>
       </section>
 
+      <section class="activity" aria-labelledby="activity-heading" aria-live="polite">
+        <div class="activity-heading">
+          <div>
+            <h2 id="activity-heading">Live reply activity</h2>
+            <p>Incoming message, AI reply, typing এবং send status এখানেই live দেখা যাবে।</p>
+          </div>
+          <button id="clear-activity" class="secondary" type="button">Clear</button>
+        </div>
+        <ol id="activity-list" aria-label="Live reply activity">
+          <li class="empty">এখনও কোনো activity নেই। Options পেজ খোলা রেখে নতুন incoming message আসা পর্যন্ত অপেক্ষা করুন।</li>
+        </ol>
+      </section>
+
       <p class="note">The password is sent over HTTPS for login and is not saved by the extension. The session token is stored locally in your browser and expires with the Worker session.</p>
     </main>
     <script src="options.js"></script>
