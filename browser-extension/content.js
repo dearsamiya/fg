@@ -75,17 +75,24 @@
     const messages = [...list.querySelectorAll(".msg")]
       .filter(node => !node.classList.contains("msg-system"))
       .map(node => ({
-        id: node.getAttribute("data-id") || "",
-        role: node.classList.contains("msg-them") ? "user" : "assistant",
+        id: node.getAttribute("data-id") ||
+          Array.from(node.classList)
+            .find(className => /^msg-(?:id|data)-/.test(className)) ||
+          "",
+        role: (
+          node.classList.contains("msg-them") ||
+          node.classList.contains("msg-stranger") ||
+          node.classList.contains("msg-incoming")
+        ) ? "user" : "assistant",
         text: (node.querySelector(".txt")?.textContent || node.textContent || "").trim()
       }))
-      .filter(message => message.id && message.text);
+      .filter(message => message.text);
 
     return { list, chatId, messages };
   }
 
   function incomingKey(chatId, message) {
-    return `${chatId}|${message.id}|${message.text}`;
+    return `${chatId}|${message.id || "text"}|${message.text}`;
   }
 
   function postStatus(status) {

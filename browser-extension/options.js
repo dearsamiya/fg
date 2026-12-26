@@ -10,6 +10,7 @@ const speedJitter = document.querySelector("#speed-jitter");
 const replyDelay = document.querySelector("#reply-delay");
 const maxReplyLength = document.querySelector("#max-reply-length");
 const saveBehavior = document.querySelector("#save-behavior");
+const testWorker = document.querySelector("#test-worker");
 
 const defaults = {
   typeNaturally: true,
@@ -80,4 +81,18 @@ saveBehavior.addEventListener("click", async () => {
   });
   status.textContent = "Reply control save হয়েছে।";
   saveBehavior.disabled = false;
+});
+
+testWorker.addEventListener("click", async () => {
+  testWorker.disabled = true;
+  status.textContent = "Worker থেকে test reply নেওয়া হচ্ছে…";
+  try {
+    const response = await chrome.runtime.sendMessage({ type: "testWorker" });
+    if (response?.error) throw new Error(response.error);
+    status.textContent = `Worker test successful: ${response.reply}`;
+  } catch (error) {
+    status.textContent = error?.message || "Worker test ব্যর্থ।";
+  } finally {
+    testWorker.disabled = false;
+  }
 });

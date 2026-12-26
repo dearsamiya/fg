@@ -167,6 +167,23 @@ async function generateReply(message, sender) {
   }
 }
 
+async function testWorker() {
+  const session = await getSession();
+  if (!session) throw new Error("Worker session নেই। আগে Worker URL ও password দিয়ে Sign in করুন।");
+  const result = await postWorker(session.workerUrl, {
+    type: "cat",
+    source: "twostrangers",
+    sessionToken: session.token,
+    history: [],
+    firstAutoReply: false,
+    said: "Hi"
+  });
+  const reply = typeof result.reply === "string" ? result.reply.trim() : "";
+  if (!reply) throw new Error("Worker valid reply ফেরত দেয়নি।");
+  await setStatus(`Worker test successful। Example reply: ${reply.slice(0, 80)}`);
+  return { ok: true, reply };
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   let task;
   switch (message?.type) {
@@ -181,6 +198,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       break;
     case "status":
       task = setStatus(String(message.status || "").slice(0, 240)).then(() => ({ ok: true }));
+      break;
+    case "testWorker":
+      task = testWorker();
       break;
     default:
       return false;
