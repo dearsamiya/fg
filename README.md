@@ -34,6 +34,10 @@ Twostrangers-এর Chrome accessibility tree পরিবর্তিত হল
 
 App-এ sign in করার পর **Floating chat** চাপুন এবং Android-এর “Display over other apps” permission দিন। এরপর movable **AI** bubble অন্য app-এর ওপর থাকবে; bubble চাপলে chat খুলবে। App থেকে **Floating ON** চাপলে এটি বন্ধ হবে।
 
+## Chrome extension
+
+`browser-extension/`-এ Twostrangers.bd-এর জন্য Chrome extension আছে। `chrome://extensions` থেকে **Developer mode → Load unpacked** দিয়ে folder-টি load করুন। Extension-এর Options → Worker settings-এ Android app-এর configured HTTPS `*.workers.dev` URL ও access password দিয়ে sign in করুন। Options-এ human-like typing, typing speed, natural variation, reply delay, maximum reply length ও auto-send control করা যাবে। তারপর Twostrangers.bd-তে chat শুরু করার আগে extension popup থেকে **Auto Reply** চালু করুন। এটি enable করার সময় transcript-এ আগে থেকেই থাকা message-এ reply দেয় না; পরের incoming message-এর reply Worker-এ পাঠায়। বিস্তারিত setup ও সীমাবদ্ধতা `browser-extension/README.md`-এ আছে।
+
 ## Build
 
 Repository-তে সম্পূর্ণ Android source আছে। `main` branch-এ source push হলে GitHub Actions Java 17 ও Gradle 8.9-এ signing key দিয়ে release APK build করে এবং GitHub Releases-এ প্রকাশ করে। চাইলে workflow-টি Actions tab থেকেও manually চালানো যায়।

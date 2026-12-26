@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "CSM AI Chat Companion",
+  "version": "1.0.0",
+  "description": "Generate and send replies to new Twostrangers.bd messages with your Cloudflare AI Worker.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://twostrangers.bd/*",
+    "https://www.twostrangers.bd/*",
+    "https://*.workers.dev/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://twostrangers.bd/*",
+        "https://www.twostrangers.bd/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

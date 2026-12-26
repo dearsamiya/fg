@@ -1,0 +1,58 @@
+body {
+  width: 280px;
+  margin: 0;
+  color: #172033;
+  background: #f7f8fc;
+  font: 14px/1.45 system-ui, sans-serif;
+}
+
+main {
+  padding: 16px;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+
+#status {
+  min-height: 40px;
+  margin: 0 0 12px;
+  color: #414b5f;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 0;
+  font-weight: 650;
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+
+button {
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 7px;
+  color: white;
+  background: #3157d5;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.note {
+  margin: 12px 0 0;
+  color: #586276;
+  font-size: 12px;
+}

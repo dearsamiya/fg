@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CSM AI Chat</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <h1>CSM AI Chat</h1>
+      <p id="status" role="status">Checking setup…</p>
+      <label class="toggle">
+        <span>Auto Reply</span>
+        <input id="enabled" type="checkbox" disabled>
+      </label>
+      <button id="settings" type="button">Worker settings</button>
+      <p class="note">Only new incoming messages are sent to your AI Worker.</p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

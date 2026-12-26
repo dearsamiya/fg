@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CSM AI Chat settings</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main>
+      <h1>CSM AI Chat settings</h1>
+      <p>Worker URL ও access password: Android app-এর configured Worker-এর same HTTPS <code>*.workers.dev</code> endpoint ও password দিন।</p>
+      <form id="login">
+        <label for="worker-url">Worker URL</label>
+        <input id="worker-url" type="url" placeholder="https://your-worker.workers.dev" required>
+        <label for="password">Worker access password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button id="submit" type="submit">Sign in</button>
+      </form>
+      <p id="status" role="status"></p>
+
+      <section class="settings" aria-labelledby="behavior-heading">
+        <h2 id="behavior-heading">Auto Reply controls</h2>
+
+        <label class="check-row" for="type-naturally">
+          <span>
+            <strong>Human-like typing</strong>
+            <small>Reply character-by-character বসাবে</small>
+          </span>
+          <input id="type-naturally" type="checkbox" checked>
+        </label>
+
+        <label class="check-row" for="auto-send">
+          <span>
+            <strong>শেষ typing-এর পর auto-send</strong>
+            <small>বন্ধ থাকলে reply-টা শুধু box-এ বসে থাকবে</small>
+          </span>
+          <input id="auto-send" type="checkbox" checked>
+        </label>
+
+        <label for="typing-speed">
+          <span class="label-row">
+            <strong>Typing speed</strong>
+            <output id="typing-speed-output" for="typing-speed">70 ms / character</output>
+          </span>
+          <input id="typing-speed" type="range" min="25" max="180" step="5" value="70">
+          <span class="range-labels"><small>Fast</small><small>Slow</small></span>
+        </label>
+
+        <label for="speed-jitter">
+          <span class="label-row">
+            <strong>Natural speed variation</strong>
+            <output id="speed-jitter-output" for="speed-jitter">35%</output>
+          </span>
+          <input id="speed-jitter" type="range" min="0" max="70" step="5" value="35">
+        </label>
+
+        <label for="reply-delay">
+          <span class="label-row">
+            <strong>Reply শুরু হওয়ার delay</strong>
+            <output id="reply-delay-output" for="reply-delay">900 ms</output>
+          </span>
+          <input id="reply-delay" type="range" min="0" max="5000" step="100" value="900">
+        </label>
+
+        <label for="max-reply-length">
+          <span class="label-row">
+            <strong>Maximum reply length</strong>
+            <output id="max-reply-length-output" for="max-reply-length">500 characters</output>
+          </span>
+          <input id="max-reply-length" type="range" min="100" max="500" step="25" value="500">
+        </label>
+
+        <button id="save-behavior" type="button">Save reply controls</button>
+      </section>
+
+      <p class="note">The password is sent over HTTPS for login and is not saved by the extension. The session token is stored locally in your browser and expires with the Worker session.</p>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>
