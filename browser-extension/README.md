@@ -17,3 +17,5 @@ The extension ignores messages already present when it is enabled. It only handl
 The Worker access password is sent to the configured Worker over HTTPS and is not stored. The signed Worker session token is stored in the browser until expiry. Incoming chat text and recent transcript context are sent to the Worker to generate replies. Auto Reply can be turned off from the extension popup at any time.
 
 The extension has not been live-tested against the site. Page changes, account state, or site automation rules may prevent detection or sending; verify it in a test chat before relying on it.
+
+When an incoming message is detected, the popup status first shows `Incoming detected`, then `Worker reply received` and then `Reply typing` or `Send`/confirmation state. If it stays at `Auto Reply` without any detected-message status, reload the unpacked extension and refresh the Twostrangers tab, then send a new test message after extension enablement.

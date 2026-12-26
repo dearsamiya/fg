@@ -39,12 +39,25 @@
       "value"
     )?.set;
     if (!setter) throw new Error("Composer-এ text বসানো যায়নি।");
+    composer.focus();
+    composer.setSelectionRange(composer.value.length, composer.value.length);
+    composer.dispatchEvent(new KeyboardEvent("beforeinput", {
+      bubbles: true,
+      cancelable: true,
+      key: value.slice(-1),
+      inputType: "insertText"
+    }));
     setter.call(composer, value);
     composer.dispatchEvent(new InputEvent("input", {
       bubbles: true,
       inputType: "insertText",
       data: value
     }));
+    composer.dispatchEvent(new KeyboardEvent("keyup", {
+      bubbles: true,
+      key: value.slice(-1)
+    }));
+    composer.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
   async function humanType(composer, chatId, incomingId, text) {
@@ -69,23 +82,33 @@
     if (!list) return null;
 
     const code = list.querySelector(".msg-system.msg-code")?.textContent || "";
-    const chatId = code.match(/\bchat\s+([a-z0-9-]{3,32})\b/i)?.[1] || "";
-    if (!chatId) return null;
+    const chatId = code.match(/\bchat\s+([a-z0-9-]{3,32})\b/i)?.[1]
+      || list.getAttribute("data-chat-id")
+      || "twostrangers-active-chat";
 
     const messages = [...list.querySelectorAll(".msg")]
       .filter(node => !node.classList.contains("msg-system"))
-      .map(node => ({
-        id: node.getAttribute("data-id") ||
-          Array.from(node.classList)
-            .find(className => /^msg-(?:id|data)-/.test(className)) ||
-          "",
-        role: (
+      .map((node, index) => {
+        const ariaLabel = node.getAttribute("aria-label") || "";
+        const classId = Array.from(node.classList)
+          .find(className => /^msg-(?:id|data)-/.test(className));
+        const id = node.getAttribute("data-id") ||
+          classId ||
+          (ariaLabel.startsWith("Stranger:")
+            ? `stranger-${index}`
+            : `message-${index}`);
+        const role = (
           node.classList.contains("msg-them") ||
           node.classList.contains("msg-stranger") ||
-          node.classList.contains("msg-incoming")
-        ) ? "user" : "assistant",
-        text: (node.querySelector(".txt")?.textContent || node.textContent || "").trim()
-      }))
+          node.classList.contains("msg-incoming") ||
+          ariaLabel.startsWith("Stranger:")
+        ) ? "user" : "assistant";
+        return {
+          id,
+          role,
+          text: (node.querySelector(".txt")?.textContent || node.textContent || "").trim()
+        };
+      })
       .filter(message => message.text);
 
     return { list, chatId, messages };
@@ -164,6 +187,7 @@
     if (seenIncoming.has(key)) return;
     seenIncoming.add(key);
     busy = true;
+    postStatus(`Incoming detected: ${incoming.text.slice(0, 80)}`);
 
     try {
       const history = snapshot.messages.slice(-MAX_HISTORY).map(({ role, text }) => ({
@@ -179,6 +203,7 @@
       if (result?.error) throw new Error(result.error);
       const reply = result?.reply?.trim();
       if (!reply) throw new Error("Worker reply পাওয়া যায়নি।");
+      postStatus(`Worker reply received (${reply.length} chars)। Text box-এ typing হচ্ছে।`);
       if (!currentPageMatches(snapshot.chatId, incoming.id)) {
         postStatus("Chat বদলে গেছে বা নতুন message এসেছে; পুরোনো reply পাঠানো হয়নি।");
         return;
@@ -203,8 +228,15 @@
       }
 
       if (!currentPageMatches(snapshot.chatId, incoming.id) || send.disabled) {
+        const sendDeadline = Date.now() + 2500;
+        while (send.disabled && Date.now() < sendDeadline) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+      }
+
+      if (!currentPageMatches(snapshot.chatId, incoming.id) || send.disabled) {
         setComposerValue(composer, "");
-        throw new Error("Chat বদলেছে বা Send button ready নয়; reply পাঠানো হয়নি।");
+        throw new Error("Chat বদলেছে বা Send button ready হয়নি; reply পাঠানো হয়নি।");
       }
 
       if (!behavior.autoSend) {
