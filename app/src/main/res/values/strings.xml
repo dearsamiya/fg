@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">CSM AI Chat</string>
+    <string name="twostrangers_accessibility_label">Twostrangers.bd AI Auto Reply</string>
+    <string name="twostrangers_accessibility_description">When Auto Reply is enabled in CSM AI Chat, reads Twostrangers.bd chat text in Chrome and sends it to your Cloudflare AI Worker to generate and send replies. It does not open chats or tap Next.</string>
+</resources>

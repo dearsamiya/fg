@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.CSM" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/csm_bg</item>
+        <item name="android:statusBarColor">@color/csm_bg</item>
+        <item name="android:navigationBarColor">@color/csm_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
